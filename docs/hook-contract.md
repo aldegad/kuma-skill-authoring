@@ -1,8 +1,7 @@
 # Hook payload and decision contract (Claude Code / Codex)
 
 Last reviewed: 2026-09-18 — against `anthropic-claude-hooks` and `openai-codex-hooks` in
-`docs/official-sources.json` (the field-level corrections below came from the 2026-09-18 refresh of
-those two pages). Re-verify there before relying on any field named here; the schemas themselves are
+`docs/official-sources.json`. Re-verify there before relying on any field named here; the schemas themselves are
 the vendor's, this file only records the places where the two engines read the same field
 differently — the traps our hook scripts are written against. SKILL.md points here; it does not
 restate any of it.

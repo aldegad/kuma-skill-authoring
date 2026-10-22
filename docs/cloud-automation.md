@@ -2,7 +2,6 @@
 
 Last reviewed: 2026-09-18
 
-This repo no longer mirrors vendor documentation, so there is nothing to refresh daily.
 What can still rot is the **map**: a URL in `docs/official-sources.json` moves or dies,
 and the next lookup fails at the door. One scheduled job keeps the map honest.
 

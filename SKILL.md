@@ -1,6 +1,6 @@
 ---
 name: kuma-skill-authoring
-description: 'Methodology for authoring and shipping one repo-owned source of truth — skills, hooks, slash commands, plugins, installers — across Codex, Claude Code, Grok, Hermes, Antigravity CLI, Cursor and Kuma Studio without drift, plus the lookup discipline for any cross-runtime capability question (an official-source manifest and a fetch-and-cite procedure; no mirrored wiki). Use when authoring, editing, retiring, renaming, disabling/enabling, or debugging a skill / hook / slash-command / plugin; when deciding which engines a skill installs to; when a skill is not triggering and its description needs fixing; or when you need to know what a runtime can do and must cite the vendor page. Triggers (KR/EN): 스킬 작성/수정/폐기/삭제/이름변경, 스킬 끄기/비활성/다시 켜기, 안 쓰는 스킬 정리, 특정 엔진에서만, 스킬 발동 안 됨, description 고치기, 훅 작성, 슬래시 커맨드, 플러그인 패키징, 크로스런타임 호환, 공식 문서 확인; skill authoring/retire/rename/disable/enable, prune unused skills, scope a skill to one engine, skill not triggering, hook authoring, plugin packaging, cross-runtime comparison, look up a runtime capability.'
+description: 'Methodology for authoring and shipping one repo-owned source of truth — skills, hooks, slash commands, plugins, installers — across Codex, Claude Code, Grok, Hermes, Antigravity CLI, Cursor and Kuma Studio without drift, plus the lookup discipline for any cross-runtime capability question (an official-source manifest and a fetch-and-cite procedure; no mirrored wiki). Use when authoring, editing, retiring, renaming, disabling/enabling, or debugging a skill / hook / slash-command / plugin; when deciding which engines a skill installs to; when a skill is not triggering and its description needs fixing; or when you need to know what a runtime can do and must cite the vendor page. Triggers (KR/EN): 스킬 작성/수정/폐기/삭제/이름변경, 스킬 끄기/비활성/다시 켜기, 안 쓰는 스킬 정리, 특정 엔진에서만, 스킬 발동 안 됨, description 고치기, 훅 작성, 슬래시 커맨드, 플러그인 패키징, 크로스런타임 호환, 공식 문서 확인.'
 ---
 
 # Cross-Runtime Skill, Hook and Plugin Authoring
@@ -81,14 +81,6 @@ Each rule's rationale, measured evidence, and the failure it was written against
 - **Name the package layer before editing** — skill-only, hook-only, plugin-like
   package, or generated runtime plugin. A `SKILL.md` entrypoint must not hide
   installer, hook, or trust-boundary changes.
-- **Keep the `SKILL.md` body under 500 lines** — a performance guideline, not a loading
-  cap (`anthropic-skill-authoring-best-practices`). Deterministic behavior goes in
-  scripts; scenario-specific detail goes into `docs/*.md` linked one level deep.
-- **Frontmatter limits.** `name`: ≤64 chars, lowercase/numbers/hyphens, no XML tags, no
-  reserved words (`anthropic`, `claude`), gerund preferred. `description`: ≤1024 chars,
-  no XML tags, third person, stating both *what* and *when* (trigger terms) — not the
-  procedure. (`anthropic-skill-authoring-best-practices`; re-check the limits there
-  before relying on a number.)
 - **Quote a `description` containing a colon-space (`: `) or the skill silently fails
   to load** — unquoted YAML parses `: ` as a nested mapping. Wrap the value in single
   quotes and confirm the frontmatter parses before shipping.
@@ -118,8 +110,7 @@ Each rule's rationale, measured evidence, and the failure it was written against
 - **Symlink the wrapper, edit only the canonical file.** When `CLAUDE.md`/`GEMINI.md`
   are symlinks to a repo-owned `AGENTS.md`, every runtime reads the canonical content
   and git stores mode `120000`. Claude Code's Edit/Write refuses to write through a
-  symlink (measured 2026-06-05), which is the feature: an atomic save cannot replace the
-  link with a divergent copy. Use **relative** links (`ln -s AGENTS.md CLAUDE.md`). A
+  symlink. Use **relative** links (`ln -s AGENTS.md CLAUDE.md`). A
   Windows checkout without `core.symlinks` materializes the link as a plain file — use a
   one-line stub+pointer instead when a Windows runtime is in scope. Which filenames each
   runtime reads, and how deep, is a lookup (`kind: project-instructions`) — place a
@@ -173,7 +164,7 @@ concern to the sub-document that owns it.
 Three layers, one direction: **conventions** (this skill) → **record** (the registry, through
 `kuma skill`) → generated links. A canonical source may live anywhere (a sibling repo, a
 project); install it by its folder so the registry stays the one registration record.
-The registry replaced the old hand-kept `skills.json` manifest on 2026-10-15. A skill is its own
+A skill is its own
 repo; work on it is planned in that repo's project.
 
 Keep the workspace flat. Do not add a folder that collects skill repos, or a `skills/` or `hooks/`
@@ -235,11 +226,6 @@ ownership path, not just the visible file:
    old path. Prefer a CI guard that re-checks this on every test run (kuma-studio:
    `docs-reference-integrity.test.mjs`).
 
-This rule exists because deleting only `~/.claude/hooks/<id>` or only
-`scripts/hooks/<id>` can let the artifact reappear on the next setup run — and because
-instructions pointing at the old name keep *re-teaching* agents the broken path long
-after the code is gone.
-
 ## Cross-Agent Install Pattern
 
 1. Prefer repo-local skill roots when the runtime documents them and the workflow is
@@ -249,33 +235,18 @@ after the code is gone.
 3. Patch project-local hook config for project guardrails; patch user-level hook config
    only for personal/global guardrails.
 4. Backup mutated JSON config files before writing.
-5. Make every hook command runnable before registering it (a built binary, or a script
-   with `chmod +x`).
-6. Validate by feeding representative JSON payloads into the hook scripts — and run the
+5. Validate by feeding representative JSON payloads into the hook scripts — and run the
    script **directly** (`./hook.cjs ...`, no `node` prefix) to catch a missing exec bit
    the way a direct-spawn runtime would.
-7. **Land the change on EVERY engine AND every routed home, then prove it with a
+6. **Land the change on EVERY engine AND every routed home, then prove it with a
    machine.** See the contract below — this step is not satisfied by remembering.
 
 ## Engine × Home Is A Product, And It Must Be Enumerated By A Machine
 
 A hook policy change is never done on one engine, and never on one *home*: the
 registration surface is `engine × home`, and the second factor is the one people drop.
-This skill already said "cover every engine" and the drift kept happening anyway (수홍
-2026-07-23) — so it is no longer a rule an author follows, it is a check a machine runs.
-Full rationale and the measured incidents: [`docs/authoring-rules.md`](docs/authoring-rules.md).
-
 - **Enumerate homes by DERIVATION, never a hand-kept list.** A home is a hook surface
-  **iff the spawner points the engine at it**. In Kuma Studio that source is
-  `ENGINE_ACCOUNT_ENV` (`packages/shared/engine-resume-provider.mjs`): Codex →
-  `CODEX_HOME`, Grok → `GROK_HOME`.
-- **An engine's absence from that map is itself a claim, and it must be read.** Claude
-  is deliberately absent — its account switch swaps the global credential and
-  `CLAUDE_CONFIG_DIR` is stripped from the spawn env, so the per-account directories
-  are credential stores, not hook surfaces. Scanning the filesystem instead would invent
-  phantom homes.
-- **An isolated account home IS the config root** — `CODEX_HOME`/`GROK_HOME` hold
-  `hooks.json` directly, with no `.codex`/`.grok` segment to join.
+  **iff the spawner points the engine at it**.
 - **The same policy means different things per engine.** Whether a given hook event can
   block at all is a vendor fact (`kind: hooks`); a Stop-based guard that blocks on one
   engine may only *observe* on another. Registration parity and enforcement parity are
@@ -286,9 +257,7 @@ Full rationale and the measured incidents: [`docs/authoring-rules.md`](docs/auth
 
 **The machine (Kuma Studio).** `npm run hooks:parity` judges every discovered
 `engine × home` against the canonical policy; `npm run skill:doctor` runs it on every
-sweep. Its oracle is the installer itself — the canonical policy is applied to a
-throwaway copy and the config is canonical iff nothing moved — so there is no second
-description of "canonical" to drift from. Other runtimes should copy the *shape*, not
+sweep. Other runtimes should copy the *shape*, not
 the paths.
 
 ## Hook Payload And Decision Contract
@@ -300,13 +269,8 @@ against. The schemas themselves are a lookup (`kind: hooks`).
 
 ## Validation Checklist
 
-- The frontmatter YAML parses (quote any `description` containing `: `) — load it and
-  confirm no parse error.
 - The skill triggers from its frontmatter description.
 - The hook allows normal commands and blocks the intended risky command.
-- The hook command runs as registered — a compiled binary, or a script with a shebang
-  committed as `100755` — with no `Permission denied` and no interpreter prefix the engine
-  does not add.
 - The installer is idempotent and can run twice without duplicate hook entries.
 - Config writes are atomic or backup-before-write.
 - Dangerous-mode bypasses are never taught to the agent as automatic retry steps.
@@ -316,12 +280,10 @@ against. The schemas themselves are a lookup (`kind: hooks`).
 
 - [`docs/lookup.md`](docs/lookup.md) — how to answer a runtime question from the vendor page, and how to maintain the manifest.
 - `docs/official-sources.json` — the manifest: official URLs by `agent` × `kind`, with the questions each answers.
-- [`docs/authoring-rules.md`](docs/authoring-rules.md) — the why behind Core Rules, Engine × Home, and the packaging decision gate.
+- [`docs/authoring-rules.md`](docs/authoring-rules.md) — the why behind Core Rules and the packaging decision gate.
 - [`docs/hook-contract.md`](docs/hook-contract.md) — cross-engine hook traps, source-cited.
 - [`docs/skill-lifecycle.md`](docs/skill-lifecycle.md) — disable / scope / retire decision table.
-- [`docs/skill-boundary-rules.md`](docs/skill-boundary-rules.md) — skill vs vault: where a piece of truth belongs.
 - [`docs/skill-repo-routing.md`](docs/skill-repo-routing.md) — where an owned or forked skill's change goes, and how a fork follows upstream (Korean).
 - [`docs/research-forge.md`](docs/research-forge.md) — the workflow for document-based skills where a wrong document is worse than none.
-- [`docs/kuma-studio-patterns.md`](docs/kuma-studio-patterns.md) — public Kuma Studio operating patterns.
 - [`docs/cloud-automation.md`](docs/cloud-automation.md) — the weekly source check and its auto-merge gate.
 - `CHANGELOG.md` plus the git tag — the version record.

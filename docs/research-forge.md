@@ -47,16 +47,6 @@ Before writing or finalizing:
 7. Dated absence claims, such as "no official integration exists", include search scope and date. "Not found" and "does not exist" are not the same claim.
 8. Automated green results state what they prove and what they do not prove.
 
-## Output topology
-
-Preferred layout for skills:
-
-- `SKILL.md`: invocation, non-negotiable stop signs, links to canonical references/scripts.
-- `references/*.md`: long-form procedure SSoT by concern.
-- `scripts/*`: executable or repeatable checks. Scripts own machine-enforced classifiers when possible.
-- Plan: historical evidence and dispatch trail only.
-- Vault domain page: pointer catalog only unless it is the canonical owner.
-
 ## Anti-patterns
 
 - Treating a community README as truth for platform behavior.
