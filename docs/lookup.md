@@ -5,13 +5,6 @@ Antigravity CLI or Cursor can do — which file it reads, which flag resumes a s
 which hook event can block, which model ids ship — is answered from the vendor's own
 page **at the moment the question is asked**, and cited with the URL and the date.
 
-Why not a mirror: this repo kept one for three months and refreshed it daily. The
-copy the agents actually read still fell nine weeks behind the copy the refresh was
-writing, and the day it mattered (2026-09-18, "can an interrupted turn continue
-without a prompt?") the answer had to come from the official pages anyway. A mirror
-costs a daily rewrite and is wrong exactly when it is trusted; a link costs one fetch
-and is wrong only when the vendor is.
-
 ## 1. Pick the sources
 
 `docs/official-sources.json` is the map. Every entry has an `agent`, a `kind`, the
@@ -41,8 +34,7 @@ node -e 'const m=require("./docs/official-sources.json");for(const s of m.source
 
 `agent` values: `claude-code`, `codex`, `grok`, `hermes-agent`, `antigravity-cli`,
 `cursor-cli`, `gajae-code` (community — see §5), `github` (PR/notification mechanics).
-Kuma Studio is not a vendor and has no entries; its patterns are in
-`docs/kuma-studio-patterns.md`.
+Kuma Studio is not a vendor and has no entries.
 
 If no entry covers the question, start from the runtime's docs index (the entry with
 `kind: overview` or the host in `policy.allowedHosts`) and add the page you end up
